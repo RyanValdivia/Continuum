@@ -9,6 +9,8 @@ cada persona — no solo sus documentos. Cuando alguien clave se va, queda un
 agente que entiende y explica su trabajo, acelerando el onboarding y
 sosteniendo la continuidad operativa.
 
+**Demo:** https://continuum-nine-gules.vercel.app · Proyecto de equipo, hecho en el **FLIT Hackathon 2026** (Arequipa) y continuado después.
+
 ## La idea
 
 Cuando alguien clave se va de la empresa, su conocimiento se va con esa persona.
@@ -106,15 +108,26 @@ vía tokens en `src/app/globals.css`. Diseño en
 
 ## Setup
 
+Requisitos: Node.js 20+, pnpm y Postgres (el `docker-compose.yml` levanta uno con pgvector).
+
 ```bash
 pnpm install
-cp .env.example .env      # DATABASE_URL, BETTER_AUTH_SECRET, NEXT_PUBLIC_APP_URL
-pnpm db:migrate           # aplicar migraciones a Postgres
+docker compose up -d      # Postgres en localhost:5434 (usuario/clave/base: continuum)
+cp .env.example .env      # completa las variables de abajo
+pnpm db:migrate           # aplicar migraciones
 pnpm dev                  # http://localhost:3000
 ```
 
-`BETTER_AUTH_SECRET`: `openssl rand -base64 32`. `DATABASE_URL`: cualquier
-Postgres (Supabase, Neon, local).
+Variables obligatorias (la app no arranca ni compila sin ellas):
+
+| Variable | Valor |
+|----------|-------|
+| `DATABASE_URL` | con el compose: `postgres://continuum:continuum@localhost:5434/continuum` |
+| `BETTER_AUTH_SECRET` | `openssl rand -base64 32` (mínimo 32 caracteres) |
+| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | API key de Gemini ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)); se usa para embeddings y extracción del grafo |
+
+Las integraciones (Notion, Microsoft, Slack, GitHub, Linear, Plane) son opcionales; sin sus credenciales, esa integración aparece como "no configurada" y el resto sigue funcionando.
 
 Integración con Notion (opcional — sin esto, la ruta de conectar Notion
 devuelve "no configurado" y el resto de la app sigue andando igual):
@@ -126,6 +139,32 @@ con redirect URI `<NEXT_PUBLIC_APP_URL>/api/v1/notion/callback`, y
 
 `pnpm dev | build | start` · `pnpm test` (Vitest) · `pnpm check` (Biome) ·
 `pnpm typecheck` · `pnpm db:generate | db:migrate | db:studio`.
+
+## Pruebas
+
+```bash
+pnpm test         # 44 archivos de prueba (Vitest)
+pnpm typecheck
+```
+
+El workflow de CI ejecuta typecheck, pruebas y build en cada PR. (`pnpm check` con Biome requiere finales de línea LF; en Windows con `autocrlf` puede reportar falsos errores de formato.)
+
+## Equipo y mi parte
+
+Proyecto de equipo con [Adrian Issac](https://github.com/S-kkipie) (`S-kkipie`, autor de la mayor parte del código base; en este repo aparece como `S-kippie`).
+
+**Mi parte (Ryan Valdivia)**, según el historial de commits:
+
+- Integraciones de ingesta de conocimiento con **GitHub, Linear y Plane**.
+- Integración con **Slack** (vinculación de cuenta personal y monitoreo de canales con bot) y vinculación de mensajes de Slack/Teams con usuarios de Continuum.
+- Integración con **Notion** por organización.
+- Multi-organización con Better Auth (organizaciones, invitaciones y rutas por organización).
+- Revisión de documentos para administradores.
+- Retiro del módulo de reclutamiento de la interfaz.
+
+## Licencia
+
+Sin licencia definida por ahora; todos los derechos reservados por los autores.
 
 ## Más
 
