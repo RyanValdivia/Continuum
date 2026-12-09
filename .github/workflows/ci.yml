@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    env:
+      # Valores de relleno solo para compilar; no son credenciales reales.
+      DATABASE_URL: postgres://u:p@localhost:5432/d
+      BETTER_AUTH_SECRET: ci-secret-ci-secret-ci-secret-ci
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      GOOGLE_GENERATIVE_AI_API_KEY: ci-placeholder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
